@@ -50,16 +50,6 @@ flowchart TD
     style S3 fill:#27ae60,color:#fff
 ```
 
-## Key Features
-
-- **Organization Trail**: Single trail captures API activity from all accounts in the organization
-- **Centralized Storage**: All logs stored in core-audit account S3 bucket
-- **Encryption at Rest**: SSE-KMS encryption with customer-managed key
-- **Immutable Logs**: S3 Object Lock prevents deletion or modification
-- **Log File Validation**: Ensures log integrity with digital signatures
-- **Athena Integration**: Query logs using SQL for security analysis
-- **EventBridge Integration**: Real-time alerting on critical API calls
-
 ## What's Logged
 
 - **Management Events**: Control plane operations (CreateBucket, RunInstances, etc.)

@@ -58,15 +58,6 @@ flowchart TD
     style PlatOU fill:#27ae60,color:#fff
 ```
 
-### Key Features
-
-- **SAML 2.0 Federation**: Integrate with any SAML-compatible IdP
-- **SCIM Provisioning**: Automatic user/group sync from IdP to AWS
-- **Single Sign-On**: One login for all AWS accounts
-- **MFA Enforcement**: Require MFA at IdP level
-- **Session Duration**: Configurable session timeout (1-12 hours)
-- **No IAM Users**: All access via SSO, including root account
-
 ### Supported Identity Providers
 
 - Okta
@@ -120,13 +111,6 @@ flowchart LR
     style ProdApply fill:#27ae60,color:#fff
     style ProdPlan fill:#3498db,color:#fff
 ```
-
-### Key Features
-
-- **Group-Based Access**: Assign permissions via IdP groups
-- **Automatic Sync**: SCIM keeps groups in sync
-- **Least Privilege**: Developers get read-only in prod
-- **Separation of Duties**: Different permissions per environment
 
 ### Example Mappings
 
@@ -261,11 +245,3 @@ flowchart TD
 - **Permissions**: Privileged operations requiring root account
 - **Use Case**: Account closure, support plan changes, MFA reset
 - **Includes**: Organizations management, billing configuration
-
-### Key Features
-
-- **No IAM Users**: All access via SSO-based permission sets
-- **Service Control Policies**: SCPs enforce guardrails at OU level
-- **Session Duration**: 1-12 hours configurable per permission set
-- **MFA Requirement**: Can enforce MFA for sensitive permission sets
-- **Permission Boundaries**: Limit maximum permissions for delegated admin

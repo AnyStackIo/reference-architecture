@@ -1,0 +1,122 @@
+---
+title: Self Hosted Observability
+---
+
+# Self Hosted Observability
+
+Dedicated observability platform on Amazon EKS for centralized metrics, alerting, and dashboards with Prometheus, Thanos, and Grafana.
+
+## Problems this Architecture solves
+
+- Avoids running disconnected monitoring stacks in every workload cluster with different dashboards, retention rules, and alert definitions.
+- Keeps historical metrics available after workload clusters are upgraded, recreated, or scaled down by storing blocks in object storage through Thanos.
+- Isolates observability infrastructure from product workloads so platform failures do not blind incident response.
+
+```mermaid
+flowchart LR
+    subgraph Sources["Workload EKS Clusters"]
+        Dev["plat-dev<br/>Prometheus Agent"]
+        Staging["plat-staging<br/>Prometheus Agent"]
+        Prod["plat-prod<br/>Prometheus HA Pair"]
+    end
+
+    subgraph Obs["Observability EKS Cluster"]
+        Ingress["Internal ALB<br/>SSO / VPN"]
+        Grafana["Grafana"]
+        Frontend["Thanos Query Frontend"]
+        Query["Thanos Query"]
+        Receive["Thanos Receive"]
+        Ruler["Prometheus Ruler"]
+        Alert["Alertmanager"]
+        Store["Thanos Store Gateway"]
+        Compactor["Thanos Compactor"]
+    end
+
+    S3["S3 Bucket<br/>Long-Term Metrics"]
+    Notify["Slack / PagerDuty"]
+    GitOps["ArgoCD / Helm"]
+
+    Dev -->|remote_write| Receive
+    Staging -->|remote_write| Receive
+    Prod -->|remote_write| Receive
+
+    Receive --> S3
+    Store --> S3
+    Compactor --> S3
+
+    Ingress --> Grafana
+    Grafana --> Frontend
+    Frontend --> Query
+    Query --> Receive
+    Query --> Store
+    Ruler --> Query
+    Ruler --> Alert
+    Alert --> Notify
+
+    GitOps -.-> Grafana
+    GitOps -.-> Receive
+    GitOps -.-> Store
+    GitOps -.-> Ruler
+    GitOps -.-> Alert
+
+    style Ingress fill:#27ae60,color:#fff
+    style Grafana fill:#f39c12,color:#000
+    style Frontend fill:#3498db,color:#fff
+    style Query fill:#3498db,color:#fff
+    style Receive fill:#9b59b6,color:#fff
+    style Store fill:#9b59b6,color:#fff
+    style Compactor fill:#9b59b6,color:#fff
+    style Alert fill:#e74c3c,color:#fff
+    style Ruler fill:#e67e22,color:#fff
+    style S3 fill:#27ae60,color:#fff
+    style GitOps fill:#95a5a6,color:#000
+```
+
+## Recommended Topology
+
+### Workload clusters
+
+- Run Prometheus Agent in `plat-dev` and `plat-staging` to scrape cluster, node, ingress, and application metrics.
+- Run an HA Prometheus pair in `plat-prod` when local recording rules or short-lived local querying are needed during incidents.
+- Keep local retention short, typically 6 to 24 hours, and push samples to the central observability cluster with `remote_write`.
+
+### Observability cluster
+
+- Run Grafana, Alertmanager, and the Thanos control-plane components on a dedicated EKS cluster separated from product workloads.
+- Use separate node groups for query traffic, ingest traffic, and background compaction so noisy dashboards do not starve write or maintenance paths.
+- Isolate platform services into namespaces such as `monitoring`, `thanos`, `grafana`, and `alerting`.
+
+## Data Flow
+
+1. Prometheus instances in workload clusters scrape Kubernetes, infrastructure, and application endpoints.
+2. Samples are streamed to Thanos Receive in the observability cluster over private network connectivity.
+3. Receive writes TSDB blocks to Amazon S3 for durable, long-term storage.
+4. Thanos Store Gateway and Thanos Query expose recent and historical metrics through one query layer.
+5. Grafana uses Thanos Query Frontend as its datasource for dashboards and ad hoc troubleshooting.
+6. Prometheus Ruler evaluates recording and alerting rules, then sends notifications through Alertmanager to on-call channels.
+
+## Storage and Retention
+
+- Use Amazon S3 as the system of record for metrics blocks instead of relying on node-local Prometheus disks for history.
+- Enable Thanos compaction and downsampling so long retention does not make wide queries unusably expensive.
+- Keep raw retention short enough to control storage costs, then keep 5 minute and 1 hour downsampled data for trend analysis and capacity planning.
+- Back S3 with versioning, lifecycle policies, and KMS encryption.
+
+## Access and Security
+
+- Put Grafana behind an internal ALB and require access through VPN, Zero Trust proxy, or corporate network.
+- Federate Grafana authentication with the same SSO provider used elsewhere in the platform.
+- Use IRSA for Thanos and Prometheus components so S3 access is scoped to the exact service accounts that need it.
+- Restrict remote write ingress with security groups, mTLS, or authenticated ingress depending on how workload clusters connect.
+
+## Deployment Model
+
+- Install the stack with Helm charts managed by ArgoCD so cluster state, dashboards, datasources, and alert rules stay in Git.
+- Keep ServiceMonitors, PodMonitors, recording rules, and Alertmanager routes versioned alongside platform manifests.
+- Promote changes from lower environments before updating the production observability cluster, especially query, storage, and alert routing changes.
+
+## When to use this pattern
+
+- Use it when multiple EKS clusters need one metrics plane, one dashboard surface, and shared alert routing.
+- Use it when historical metrics retention matters for incident review, capacity planning, or SLO reporting.
+- Avoid it for very small environments where Amazon Managed Service for Prometheus or a single-cluster Prometheus deployment is simpler to operate.

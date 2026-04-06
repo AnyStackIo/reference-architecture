@@ -31,14 +31,6 @@ sequenceDiagram
     Note over GH,IAM: No static credentials required<br/>Workflows assume IAM roles directly
 ```
 
-## Key Features
-
-- **No Static Credentials**: No AWS access keys stored in GitHub secrets
-- **Short-Lived Tokens**: Temporary credentials expire after 1 hour
-- **Fine-Grained Permissions**: Different roles for different workflows
-- **Audit Trail**: CloudTrail logs all AssumeRole operations
-- **Branch/Tag Restrictions**: Limit which branches can assume roles
-
 ## Authentication Flow
 
 ### 1. Developer Pushes Code

@@ -8,7 +8,7 @@ module.exports = {
         {
           type: "doc",
           id: "aws-accounts",
-          label: "AWS Accounts",
+          label: "Accounts Structure",
         },
         {
           type: "doc",
@@ -33,6 +33,11 @@ module.exports = {
             "platform/ecs",
             "platform/eks",
           ],
+        },
+        {
+          type: "doc",
+          id: "platform/observability",
+          label: "Self Hosted Observability",
         },
         {
           type: "category",

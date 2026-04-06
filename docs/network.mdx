@@ -56,15 +56,6 @@ flowchart TD
     style PrdVPC fill:#f39c12,color:#000
 ```
 
-### Key Features
-
-- **Transit Gateway**: Central hub for all VPC connectivity with route tables per environment
-- **Network Firewall**: Stateful inspection and IDS/IPS for east-west traffic
-- **Client VPN**: Remote access for developers authenticated via Identity Center
-- **Route Tables**: Separate routing domains for dev, staging, and prod isolation
-- **VPC Attachments**: Each VPC attaches to TGW with specific route propagation
-- **Centralized Egress**: Optional centralized NAT/firewall for internet-bound traffic
-
 ### Routing Strategy
 
 - **Development**: Full access to dev and staging VPCs, no access to prod
@@ -152,15 +143,6 @@ flowchart TD
     style IntALB fill:#3498db,color:#fff
     style NAT fill:#f39c12,color:#000
 ```
-
-### Key Features
-
-- **Multi-AZ**: 3 availability zones for high availability (`us-east-2a`, `2b`, `2c`)
-- **Public Subnets**: Host NAT Gateways and public-facing load balancers
-- **Private Subnets**: Host application workloads (ECS, EKS, Lambda)
-- **Internet Gateway**: Public internet access for external ALB
-- **NAT Gateway**: Outbound internet access for private subnets
-- **VPC Endpoints**: Private connectivity to AWS services without internet traversal
 
 ### CIDR Allocation
 
@@ -300,13 +282,6 @@ flowchart LR
 - Pull packages from registries (npm, PyPI, Docker Hub)
 - Connect to SaaS services (Datadog, PagerDuty, etc.)
 
-### Key Features
-
-- **Ingress**: ALB/NLB in public subnets, workloads in private subnets
-- **Egress**: NAT Gateway for outbound internet access from private subnets
-- **Security**: WAF and Shield protect ingress, security groups control egress
-- **High Availability**: Multi-AZ deployment for both ingress and egress paths
-
 ## VPC Peering
 
 Direct VPC-to-VPC connectivity for simpler topologies without Transit Gateway.
@@ -333,14 +308,6 @@ flowchart TD
     style ProdVPC fill:#f39c12,color:#000
     style DevVPC fill:#2ecc71,color:#000
 ```
-
-### Key Features
-
-- **Direct Connectivity**: Low-latency, high-bandwidth connection between VPCs
-- **Non-Transitive**: Each VPC pair requires separate peering connection
-- **No Single Point of Failure**: Peering connections are redundant and fault-tolerant
-- **Cost-Effective**: Lower cost than Transit Gateway for simple topologies
-- **Security Groups**: Can reference security groups across peered VPCs
 
 ### Use Cases
 
@@ -394,14 +361,6 @@ flowchart LR
     style Staging fill:#3498db,color:#fff
     style Prod fill:#f39c12,color:#000
 ```
-
-### Key Features
-
-- **Environment-Specific**: Each environment owns its vanity domain zones with ACM certificates
-- **ACM Certificates**: Wildcard certificates for each domain (`*.acme.com`, `*.acme-dev.com`)
-- **Route 53 Hosted Zones**: Public zones for customer-facing domains
-- **Alias Records**: Point to ALB/CloudFront distributions
-- **Health Checks**: Monitor endpoint availability
 
 ### Domain Strategy
 
@@ -477,14 +436,6 @@ flowchart TD
 - `echo-server.use2.auto.core.acme-svc.com`
 - `echo-server.use2.prod.plat.acme-svc.com`
 - `example-app.use2.dev.plat.acme-svc.com`
-
-### Key Features
-
-- **Centralized DNS**: `core-dns` account owns the primary service discovery domain
-- **Delegated Zones**: Each account manages its own subdomain via NS records
-- **Automatic Registration**: ALB/NLB automatically register with Route 53
-- **Health Checks**: DNS queries only return healthy endpoints
-- **Multi-Region**: Region identifier in FQDN (`use2 = us-east-2`)
 
 ### DNS Hierarchy
 

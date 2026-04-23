@@ -57,6 +57,13 @@ const config = {
       title: "AnyStack",
       items: [
         { type: "doc", docId: "index", label: "AWS Reference Architecture", position: "left" },
+        {
+          label: "Visit AnyStack",
+          href: "https://any-stack.com/",
+          position: "right",
+          className: "navbar-site-link",
+          target: "_self",
+        },
       ],
     },
     footer: {
